@@ -103,12 +103,16 @@ Things to keep in mind:
 
 - **Do not use semicolons.** A semicolon is not a separator; it gets glued onto the last
   argument of the command and makes it fail.
-- **Comments**: `/* ... */` block comments are supported anywhere (multi-line, and even inside
-  a selector or a command). `#` line comments are supported **only inside dependency
-  parentheses `(...)`** (the `#` must be followed by whitespace or end of line). A `#` before a
-  target, or inside a command block, is not a comment: a leading `#` before a target is an
-  error, and a `#` line inside a command block stays command content. The `#` in `build#main`
-  is still an ID selector, and markers inside double quotes are never treated as comments.
+- **Comments**: comments are only recognized at the **start of a line** (leading whitespace is
+  allowed): `/* ... */` block comments (may span multiple lines) and `//` line comments (to end
+  of line). A `/*` or `//` appearing in the middle of a line is ordinary text, so shell globs
+  such as `scp -r ./dir/* host:/path` and URLs such as `http://example.com` are kept as-is.
+  An unterminated line-start `/* ... */` is an error. `#` line comments are supported **only
+  inside dependency parentheses `(...)`** (the `#` must be followed by whitespace or end of
+  line). A `#` before a target, or inside a command block, is not a comment: a leading `#`
+  before a target is an error, and a `#` line inside a command block stays command content. The
+  `#` in `build#main` is still an ID selector, and markers inside double quotes are never
+  treated as comments.
 - gmake **does not use a shell**: commands run with an argument vector, so pipes `|`,
   redirections `>`, `&&`, glob expansion, and `;` have no special meaning and are passed
   through as literal arguments. A value like `; rm -rf ...` stays an ordinary argument of one

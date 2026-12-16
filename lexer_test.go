@@ -409,7 +409,7 @@ func TestBlockComment(t *testing.T) {
 		/* 文件头注释
 		   可以跨越多行 */
 		build.deploy {
-			echo build /* 行尾注释 */
+			echo build
 			/* 命令块中的整行注释 */
 			echo done
 		}
@@ -438,9 +438,42 @@ func TestBlockComment(t *testing.T) {
 	}
 }
 
-func TestBlockCommentInSelector(t *testing.T) {
+func TestBlockCommentBeforeSelectorOnSameLine(t *testing.T) {
+	_, tokens := Lexer("GMAKE", "/* 说明 */ deploy.main {\n\techo hi\n}\n")
+	ds := Parse("GMAKE", tokens)
+	if len(ds) != 1 {
+		t.Fatalf("wrong directive number, expected 1 but got %d", len(ds))
+	}
+	if ds[0].Name.Type != "deploy" || !ds[0].Name.hasClass("main") {
+		t.Errorf("wrong directive name, got '%s'", ds[0].Name.String())
+	}
+}
+
+func TestInlineBlockCommentIsLiteral(t *testing.T) {
+	// 行内的 /* 是普通字符，例如 scp 的远端通配符 ./image-cls-sidecar/*
 	_, tokens := Lexer("GMAKE", `
-		deploy/* 选择器中的注释 */.main {
+sidecar {
+    scp -r ./image-cls-sidecar/* root@47.109.128.228:guangpu/deploy/sidecar
+}
+`)
+	ds := Parse("GMAKE", tokens)
+	if len(ds) != 1 {
+		t.Fatalf("wrong directive number, expected 1 but got %d", len(ds))
+	}
+	if len(ds[0].Commands) != 1 {
+		t.Fatalf("wrong command number, expected 1 but got %d", len(ds[0].Commands))
+	}
+	want := []string{"scp", "-r", "./image-cls-sidecar/*", "root@47.109.128.228:guangpu/deploy/sidecar"}
+	if !reflect.DeepEqual(ds[0].Commands[0].Parts, want) {
+		t.Errorf("inline '/*' should be literal, expected %v but got %v", want, ds[0].Commands[0].Parts)
+	}
+}
+
+func TestLineCommentSlashes(t *testing.T) {
+	_, tokens := Lexer("GMAKE", `
+		// 顶层注释
+		build {
+			// 命令块中的整行注释
 			echo hi
 		}
 	`)
@@ -448,8 +481,23 @@ func TestBlockCommentInSelector(t *testing.T) {
 	if len(ds) != 1 {
 		t.Fatalf("wrong directive number, expected 1 but got %d", len(ds))
 	}
-	if ds[0].Name.Type != "deploy" || !ds[0].Name.hasClass("main") {
-		t.Errorf("wrong directive name, got '%s'", ds[0].Name.String())
+	if len(ds[0].Commands) != 1 {
+		t.Fatalf("wrong command number, expected 1 but got %d", len(ds[0].Commands))
+	}
+	if !reflect.DeepEqual(ds[0].Commands[0].Parts, []string{"echo", "hi"}) {
+		t.Errorf("wrong command, got %v", ds[0].Commands[0].Parts)
+	}
+}
+
+func TestInlineSlashesAreLiteral(t *testing.T) {
+	_, tokens := Lexer("GMAKE", "all {\n\techo http://example.com/path\n}\n")
+	ds := Parse("GMAKE", tokens)
+	if len(ds) != 1 || len(ds[0].Commands) != 1 {
+		t.Fatalf("wrong parse result, got %d directives", len(ds))
+	}
+	want := []string{"echo", "http://example.com/path"}
+	if !reflect.DeepEqual(ds[0].Commands[0].Parts, want) {
+		t.Errorf("inline '//' should be literal, expected %v but got %v", want, ds[0].Commands[0].Parts)
 	}
 }
 

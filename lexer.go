@@ -39,9 +39,13 @@ func Lexer(name, input string, initialState ...lexerState) (*lexer, []LexToken) 
 	return l, l.tokens
 }
 
-// stripComments 在扫描前移除 GMakefile 中的块注释 /* ... */。
-// 块注释可以跨行，也可以出现在选择器或命令中间；双引号字符串中的
-// 注释标记会原样保留，被移除的注释中的换行会被保留，以便 token 行号仍然准确。
+// stripComments 在扫描前移除 GMakefile 中的注释。
+// 只有出现在行首（允许前置空白）的注释标记才会生效：
+//   - /* ... */ 块注释，可以跨行
+//   - // 行注释，直到行尾
+//
+// 行内出现的 /* 或 // 一律当作普通字符（例如 shell 通配符 ./dir/* 或 URL），
+// 不会进入注释状态。被移除的注释中的换行会被保留，以便 token 行号仍然准确。
 func (l *lexer) stripComments() bool {
 	input := l.input
 	var b strings.Builder
@@ -49,7 +53,7 @@ func (l *lexer) stripComments() bool {
 
 	var (
 		inBlock     bool
-		inQuote     bool
+		atLineStart = true
 		blockLine   = 1
 		line        = 1
 	)
@@ -68,31 +72,33 @@ func (l *lexer) stripComments() bool {
 			continue
 		}
 
-		if inQuote {
-			b.WriteByte(c)
-			if c == '\n' {
-				line++
-			} else if c == '"' {
-				inQuote = false
+		if atLineStart {
+			if c == ' ' || c == '\t' || c == '\r' {
+				b.WriteByte(c)
+				continue
 			}
-			continue
+			// 只有行首的注释标记才生效，行内的 /* 和 // 保持原样
+			if c == '/' && i+1 < len(input) && input[i+1] == '*' {
+				inBlock = true
+				blockLine = line
+				b.WriteByte(' ')
+				i++
+				continue
+			}
+			if c == '/' && i+1 < len(input) && input[i+1] == '/' {
+				// 跳过整行，行尾换行留给后续循环处理
+				for i+1 < len(input) && input[i+1] != '\n' {
+					i++
+				}
+				continue
+			}
+			atLineStart = false
 		}
 
-		switch {
-		case c == '"':
-			inQuote = true
-			b.WriteByte(c)
-		case c == '/' && i+1 < len(input) && input[i+1] == '*':
-			// 用空格代替注释起始标记，避免把前后内容拼接成一个词
-			inBlock = true
-			blockLine = line
-			b.WriteByte(' ')
-			i++
-		default:
-			b.WriteByte(c)
-			if c == '\n' {
-				line++
-			}
+		b.WriteByte(c)
+		if c == '\n' {
+			line++
+			atLineStart = true
 		}
 	}
 
