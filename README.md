@@ -3,6 +3,8 @@ GMake (1.0)
 
 **English** | [简体中文](README.zh-cn.md)
 
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-ff5e5b?logo=ko-fi&logoColor=white)](https://ko-fi.com/extrame)
+
 A lightweight build tool written in Go. It reads a `GMakefile` from your project and runs
 the commands defined there. Targets are declared with CSS-like selectors, and the same
 selector syntax is used on the command line to pick what to run, which makes gmk handy

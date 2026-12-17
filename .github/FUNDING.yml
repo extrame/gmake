@@ -1,0 +1,3 @@
+# 仓库右上角 “Sponsor” 按钮的渠道配置，只启用已开通的项
+# Ko-fi 页面收款走 PayPal，不走 Stripe
+ko_fi: extrame

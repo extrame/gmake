@@ -3,6 +3,8 @@ GMake (1.0)
 
 [English](README.md) | **简体中文**
 
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-ff5e5b?logo=ko-fi&logoColor=white)](https://ko-fi.com/extrame)
+
 一个用 Go 编写的轻量级构建工具。它读取项目中的 `GMakefile`，按其中以「类 CSS 选择器」
 语法定义的指令执行命令，用于管理项目的构建、测试、清理等任务。
 
