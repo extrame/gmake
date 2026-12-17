@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>gmk — 用 CSS 的写法管理构建、测试与发布</title>
-<meta name="description" content="gmk 是一个用 Go 写的轻量构建工具：用类 CSS 选择器定义目标，一条命令完成构建、测试、发布。命令不经过 shell，天然适合交给 AI agent 驱动。">
-<link rel="alternate" hreflang="zh-CN" href="./">
-<link rel="alternate" hreflang="en" href="./en/">
+<title>gmk — build, test and ship, written like CSS</title>
+<meta name="description" content="gmk is a lightweight build tool written in Go. Define targets with CSS-like selectors and run them with one command. Commands bypass the shell, which makes it a natural fit for AI agents.">
+<link rel="alternate" hreflang="zh-CN" href="./zh/">
+<link rel="alternate" hreflang="en" href="./">
 <style>
   :root {
     --bg: #0b0e14;
@@ -141,12 +141,12 @@
   <div class="wrap">
     <a class="logo" href="#top">gmk<span>.</span></a>
     <nav>
-      <a href="#features">特点</a>
-      <a href="#start">快速开始</a>
-      <a href="#syntax">语法</a>
+      <a href="#features">Features</a>
+      <a href="#start">Quick start</a>
+      <a href="#syntax">Syntax</a>
       <a href="#agent">AI agent</a>
-      <a href="#download">下载</a>
-      <a href="en/" hreflang="en">EN</a>
+      <a href="#download">Download</a>
+      <a href="zh/" hreflang="zh-CN">中文</a>
     </nav>
     <a class="btn primary" href="https://github.com/extrame/gmake" target="_blank" rel="noopener">GitHub</a>
   </div>
@@ -157,17 +157,18 @@
 <div class="wrap">
   <div class="hero">
     <div class="eyebrow">gmk — a lightweight build tool</div>
-    <h1>用 CSS 的写法，<br>管理构建、测试与发布</h1>
+    <h1>Build, test and ship,<br>written like CSS</h1>
     <p class="lead">
-      gmk 读取项目里的 <code style="font-family:var(--mono);color:var(--accent-2)">GMakefile</code>，
-      按类 CSS 选择器定义的目标执行命令。一条 <code style="font-family:var(--mono);color:var(--accent-2)">gmk test</code>
-      就能复现整套流程——命令不经过 shell，天然适合交给 AI agent 驱动。
+      gmk reads the <code style="font-family:var(--mono);color:var(--accent-2)">GMakefile</code> in your project and runs
+      the commands defined by its CSS-like selector targets. One
+      <code style="font-family:var(--mono);color:var(--accent-2)">gmk test</code> reproduces the whole flow — commands
+      never go through a shell, which makes gmk a natural fit for AI agents.
     </p>
     <div class="cta">
-      <a class="btn primary" href="#download">下载二进制</a>
-      <a class="btn" href="#start">60 秒上手</a>
-      <a class="btn" href="https://github.com/extrame/gmake/blob/main/README.zh-cn.md" target="_blank" rel="noopener">完整文档</a>
-      <a class="btn" href="https://ko-fi.com/extrame" target="_blank" rel="noopener">请我喝杯咖啡</a>
+      <a class="btn primary" href="#download">Download binary</a>
+      <a class="btn" href="#start">Quick start</a>
+      <a class="btn" href="https://github.com/extrame/gmake/blob/main/README.md" target="_blank" rel="noopener">Full docs</a>
+      <a class="btn" href="https://ko-fi.com/extrame" target="_blank" rel="noopener">Buy me a coffee</a>
     </div>
   </div>
 
@@ -179,7 +180,7 @@
     <span class="p">go</span> <span class="p">build</span> <span class="o">-</span><span class="o">o</span> <span class="s">$bin</span> <span class="o">./</span><span class="o">cmd/</span><span class="o">server</span>
 }
 
-<span class="c">/* 选择器：类 / ID / 属性，组合使用 */</span>
+<span class="c">/* selectors: class / ID / attribute, combined */</span>
 <span class="k">release</span><span class="o">.</span><span class="k">prod</span><span class="o">#</span><span class="k">main</span><span class="o">[</span><span class="k">platform</span><span class="o">=</span><span class="k">linux</span><span class="o">]</span> {
     <span class="p">go</span> <span class="p">build</span> <span class="o">-</span><span class="o">o</span> <span class="s">dist/</span><span class="o">app</span> <span class="o">./</span><span class="o">cmd/</span><span class="o">server</span>
 }</code></pre>
@@ -187,28 +188,28 @@
 
 <section id="features">
   <div class="wrap">
-    <h2>为什么适合交给 AI</h2>
-    <p class="sub">构建工具最怕的不是写错，而是"命令被二次解释"。gmk 的几个设计刚好把这两件事都按住了。</p>
+    <h2>Why it suits AI agents</h2>
+    <p class="sub">The real risk in a build tool is not a typo — it is commands being interpreted twice. gmk is designed to close both gaps.</p>
     <div class="grid">
       <div class="card">
         <span class="tag">no-shell</span>
-        <h3>不经过 shell</h3>
-        <p>命令以参数数组直接执行。管道、重定向、<code style="font-family:var(--mono)">&amp;&amp;</code>、通配符都不生效，参数只是参数——AI 传进来的 <code style="font-family:var(--mono)">; rm -rf</code> 不会变成新命令。</p>
+        <h3>No shell</h3>
+        <p>Commands run as an argument vector. Pipes, redirections, <code style="font-family:var(--mono)">&amp;&amp;</code> and globs mean nothing, and arguments stay arguments — a <code style="font-family:var(--mono)">; rm -rf</code> passed in by an AI never turns into a new command.</p>
       </div>
       <div class="card">
         <span class="tag">small-grammar</span>
-        <h3>语法面小</h3>
-        <p>只有选择器、花括号、依赖括号，没有隐式规则。写错容易看出来，生成成功率高，出错时也容易定位到行。</p>
+        <h3>Small grammar</h3>
+        <p>Selectors, braces and dependency parentheses. No implicit rules. Mistakes are visible, generation succeeds more often, and errors point at a line.</p>
       </div>
       <div class="card">
         <span class="tag">discoverable</span>
-        <h3>可被程序发现</h3>
-        <p><code style="font-family:var(--mono)">gmk --list --json</code> 输出结构化目标清单：有哪些目标、依赖什么、会跑哪些命令。执行前就能拿到，不用读文件、不用猜。</p>
+        <h3>Discoverable by programs</h3>
+        <p><code style="font-family:var(--mono)">gmk --list --json</code> prints a structured target list: what exists, what it depends on, which commands it runs. Available before execution — no file reading, no guessing.</p>
       </div>
       <div class="card">
         <span class="tag">separable-output</span>
-        <h3>输出可分离</h3>
-        <p>任务输出走 stdout，工具自身的提示走 stderr。agent 消费 stdout 拿到的就是纯结果。</p>
+        <h3>Separable output</h3>
+        <p>Task output goes to stdout; the tool's own messages go to stderr. What an agent reads from stdout is pure result.</p>
       </div>
     </div>
   </div>
@@ -216,11 +217,11 @@
 
 <section id="start">
   <div class="wrap">
-    <h2>快速开始</h2>
-    <p class="sub">三步：一个文件、一条命令、一个入口。</p>
+    <h2>Quick start</h2>
+    <p class="sub">Three steps: one file, one command, one entry point.</p>
     <div class="steps">
       <div class="step">
-        <div class="num">1 · 安装</div>
+        <div class="num">1 · Install</div>
         <pre><code><span class="p">curl</span> <span class="o">-</span><span class="o">L</span> <span class="o">-</span><span class="o">o</span> gmk.tar.gz \
   <span class="s">https://github.com/extrame/gmake/releases/\
 latest/download/gmk_linux_amd64.tar.gz</span>
@@ -228,7 +229,7 @@ latest/download/gmk_linux_amd64.tar.gz</span>
 <span class="p">sudo</span> <span class="p">mv</span> gmk <span class="o">/</span><span class="o">usr/</span><span class="o">local/</span><span class="o">bin/</span></code></pre>
       </div>
       <div class="step">
-        <div class="num">2 · 写 GMakefile</div>
+        <div class="num">2 · Write a GMakefile</div>
         <pre><code><span class="k">test</span> {
     <span class="p">go</span> <span class="p">test</span> <span class="o">./</span><span class="o">...</span>
 }
@@ -238,73 +239,73 @@ latest/download/gmk_linux_amd64.tar.gz</span>
 }</code></pre>
       </div>
       <div class="step">
-        <div class="num">3 · 执行</div>
-        <pre><code><span class="c"># 看有什么目标，不执行</span>
+        <div class="num">3 · Run</div>
+        <pre><code><span class="c"># list targets without running them</span>
 <span class="p">gmk</span> <span class="o">--</span><span class="o">list</span>
 
-<span class="c"># 执行指定目标</span>
+<span class="c"># run a target</span>
 <span class="p">gmk</span> test
 <span class="p">gmk</span> build</code></pre>
       </div>
     </div>
     <p class="note" style="margin-top:22px">
-      <strong>gmk 从当前目录向上查找 GMakefile</strong>，找到后切换到该文件所在目录执行。
-      每次运行都会把命中的文件绝对路径打到 stderr（<code style="font-family:var(--mono)">gmk: using /path/to/GMakefile</code>），
-      这是判断"这次到底读了哪个文件"的唯一依据。
+      <strong>gmk walks up from the current directory to find GMakefile</strong>, then switches to that directory before running.
+      Every run prints the absolute path it used to stderr (<code style="font-family:var(--mono)">gmk: using /path/to/GMakefile</code>) —
+      the only reliable way to tell which file was read.
     </p>
   </div>
 </section>
 
 <section id="syntax">
   <div class="wrap">
-    <h2>语法速查</h2>
-    <p class="sub">选择器与 CSS 同构，命令块内一行一条命令。</p>
+    <h2>Syntax cheat sheet</h2>
+    <p class="sub">Selectors mirror CSS; one command per line inside the block.</p>
     <div class="cols">
-      <pre><code><span class="c">/* 纯名称 / 类 / ID / 属性 */</span>
+      <pre><code><span class="c">/* plain name / class / ID / attribute */</span>
 <span class="k">build</span>            { <span class="p">echo</span> <span class="s">build</span> }
 <span class="k">build</span><span class="o">.</span><span class="k">deploy</span>      { <span class="p">echo</span> <span class="s">deploy</span> }
 <span class="k">build</span><span class="o">#</span><span class="k">main</span>          { <span class="p">echo</span> <span class="s">main</span> }
 <span class="k">build</span><span class="o">[</span><span class="k">platform</span><span class="o">=</span><span class="k">linux</span><span class="o">]</span> { <span class="p">echo</span> <span class="s">linux</span> }
 
-<span class="c">/* 依赖：括号里写选择器 */</span>
+<span class="c">/* dependencies: selectors in parentheses */</span>
 <span class="k">all</span> (<span class="k">build</span>, <span class="k">test</span>) {
     <span class="p">echo</span> <span class="s">done</span>
 }
 
-<span class="c">/* 变量：YAML 定义，$名 引用 */</span>
+<span class="c">/* variables: defined in YAML, referenced as $name */</span>
 <span class="k">var</span><span class="o">.</span><span class="k">deploy</span> {
     <span class="k">version</span><span class="o">:</span> <span class="s">1.0.0</span>
 }
 
-<span class="c">/* 环境变量 */</span>
+<span class="c">/* environment variables */</span>
 <span class="k">env</span><span class="o">.</span><span class="k">deploy</span><span class="o">#</span><span class="k">MODE</span> {
     <span class="k">dev</span>
 }</code></pre>
-      <pre><code><span class="c">/* 指令参数：$@ 全部，$1 第 n 个 */</span>
+      <pre><code><span class="c">/* target arguments: $@ for all, $1 for the n-th */</span>
 <span class="k">run</span> {
     <span class="o">./</span><span class="o">run.sh</span> <span class="s">$@</span>
 }
 
-<span class="c">/* 失败不中断：命令前加 - */</span>
+<span class="c">/* keep going on failure: prefix with - */</span>
 <span class="k">clean</span> {
     <span class="o">-</span><span class="o">rm</span> <span class="o">-</span><span class="o">rf</span> <span class="o">dist</span>
 }
 
-<span class="c">/* 变量变化时才执行 */</span>
+<span class="c">/* run only when the variable changed */</span>
 <span class="k">deploy</span><span class="o">@</span><span class="k">version</span><span class="o">:</span><span class="o">updated</span> (<span class="o">.</span><span class="k">deploy</span>) {
     <span class="p">echo</span> <span class="s">"version changed"</span>
 }</code></pre>
     </div>
     <div class="table-wrap" style="margin-top:24px">
       <table>
-        <thead><tr><th>规则</th><th>说明</th></tr></thead>
+        <thead><tr><th>Rule</th><th>What it means</th></tr></thead>
         <tbody>
-          <tr><td><code>不要写分号</code></td><td>分号不是分隔符，会被拼进最后一个参数导致失败</td></tr>
-          <tr><td><code>命令写在独立行</code></td><td><code>test { go test ./... }</code> 会被解析成 0 条命令，静默不执行</td></tr>
-          <tr><td><code>注释只在行首</code></td><td><code>//</code> 或 <code>/* */</code> 必须另起一行，行内出现只是普通字符</td></tr>
-          <tr><td><code>无 shell 语义</code></td><td>不支持管道、重定向、<code>&amp;&amp;</code>、通配符；唯一特例是 <code>cd 目录 &amp;&amp; 命令</code></td></tr>
-          <tr><td><code>变量不全局生效</code></td><td>用 <code>$var</code> 的目标必须依赖对应 <code>var</code> 指令</td></tr>
-          <tr><td><code>参数需显式引用</code></td><td><code>gmk run a b</code> 的参数要用 <code>$@</code> 或 <code>$1</code> 引用，否则被忽略</td></tr>
+          <tr><td><code>No semicolons</code></td><td>A semicolon is not a separator; it is glued onto the last argument and breaks the command</td></tr>
+          <tr><td><code>One command per line</code></td><td><code>test { go test ./... }</code> parses to 0 commands and silently does nothing</td></tr>
+          <tr><td><code>Comments at line start</code></td><td><code>//</code> or <code>/* */</code> must start their own line; mid-line is plain text</td></tr>
+          <tr><td><code>No shell semantics</code></td><td>No pipes, redirections, <code>&amp;&amp;</code> or globs; the only exception is <code>cd dir &amp;&amp; command</code></td></tr>
+          <tr><td><code>Variables are scoped</code></td><td>A target using <code>$var</code> must depend on the matching <code>var</code> directive</td></tr>
+          <tr><td><code>Arguments are explicit</code></td><td><code>gmk run a b</code> needs <code>$@</code> or <code>$1</code> in the command, otherwise the arguments are dropped</td></tr>
         </tbody>
       </table>
     </div>
@@ -313,36 +314,37 @@ latest/download/gmk_linux_amd64.tar.gz</span>
 
 <section id="agent">
   <div class="wrap">
-    <h2>交给 AI agent 使用</h2>
-    <p class="sub">仓库里自带一份 agent skill：教 agent 怎么写 GMakefile、怎么把项目里反复手敲的命令固化成目标、怎么安全地调用它们。</p>
+    <h2>Hand it to an AI agent</h2>
+    <p class="sub">The repository ships an agent skill: how to write GMakefile, how to turn commands you type by hand into named targets, and how to call them safely.</p>
     <div class="cols">
       <div>
-        <h3 style="margin-top:0;font-size:18px">安装 skill</h3>
+        <h3 style="margin-top:0;font-size:18px">Install the skill</h3>
         <pre><code><span class="c"># Trae</span>
 <span class="p">cp</span> <span class="o">-</span><span class="o">R</span> skills/gmake <span class="o">./</span><span class="o">.trae/</span><span class="o">skills/</span>
 
 <span class="c"># Claude Code</span>
 <span class="p">cp</span> <span class="o">-</span><span class="o">R</span> skills/gmake <span class="o">~</span><span class="o">/</span><span class="o">.claude/</span><span class="o">skills/</span></code></pre>
-        <h3 style="font-size:18px">agent 的调用流程</h3>
-        <pre><code><span class="c"># 1. 先发现：有哪些目标</span>
+        <h3 style="font-size:18px">How an agent calls it</h3>
+        <pre><code><span class="c"># 1. discover first: which targets exist</span>
 <span class="p">gmk</span> <span class="o">--</span><span class="o">list</span> <span class="o">--</span><span class="o">json</span>
 
-<span class="c"># 2. 再执行</span>
+<span class="c"># 2. then run</span>
 <span class="p">gmk</span> test</code></pre>
       </div>
       <div>
         <div class="note">
-          <strong>skill 里写死的几条硬规矩</strong><br>
-          · 执行前必须先列目标，不许凭记忆写 selector<br>
-          · 成败看退出码，不看 stdout 有没有内容<br>
-          · 有副作用的目标（deploy / clean）必须在交付说明里点名<br>
-          · 命令参数必须用 <code>$@</code> / <code>$1</code> 显式引用<br>
-          · 一律显式传选择器，不用"无参数执行最后一条"的行为
+          <strong>Hard rules baked into the skill</strong><br>
+          · List targets before running; never invent a selector from memory<br>
+          · Judge success by exit code, not by whether stdout has content<br>
+          · Targets with side effects (deploy / clean) must be called out in the handoff<br>
+          · Command arguments must be referenced explicitly with <code>$@</code> / <code>$1</code><br>
+          · Always pass a selector explicitly; never rely on "no argument runs the last target"
         </div>
         <div class="note" style="margin-top:14px;border-left-color:var(--accent-2)">
-          <strong>为什么值得这么设计</strong><br>
-          gmk 的命令以参数数组执行，agent 传入的参数只是参数，不会被 shell 再解释一次。
-          这让"让 agent 跑构建"这件事的风险面，比"让 agent 拼一条 shell 命令"小得多。
+          <strong>Why this design pays off</strong><br>
+          gmk runs commands as an argument vector, so anything an agent passes stays an argument and is never
+          re-interpreted by a shell. That makes "let the agent run the build" a far smaller risk than
+          "let the agent assemble a shell command".
         </div>
       </div>
     </div>
@@ -351,11 +353,11 @@ latest/download/gmk_linux_amd64.tar.gz</span>
 
 <section id="download">
   <div class="wrap">
-    <h2>下载</h2>
-    <p class="sub">Release 里提供各平台预编译二进制，无需 Go 环境；也可以直接用 Go 安装。</p>
+    <h2>Download</h2>
+    <p class="sub">Releases provide prebuilt binaries for every platform — no Go toolchain needed. Or install with Go.</p>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>平台</th><th>文件</th></tr></thead>
+        <thead><tr><th>Platform</th><th>File</th></tr></thead>
         <tbody>
           <tr><td>macOS (Apple Silicon)</td><td><code>gmk_darwin_arm64.tar.gz</code></td></tr>
           <tr><td>macOS (Intel)</td><td><code>gmk_darwin_amd64.tar.gz</code></td></tr>
@@ -366,9 +368,9 @@ latest/download/gmk_linux_amd64.tar.gz</span>
       </table>
     </div>
     <p style="margin-top:18px;color:var(--fg-dim);font-size:14.5px">
-      用 Go 安装：<code style="font-family:var(--mono);color:var(--accent-2)">go install github.com/extrame/gmake/cmd/gmk@latest</code>
+      Install with Go: <code style="font-family:var(--mono);color:var(--accent-2)">go install github.com/extrame/gmake/cmd/gmk@latest</code>
       &nbsp;·&nbsp;
-      <a href="https://github.com/extrame/gmake/releases" target="_blank" rel="noopener">打开 Releases</a>
+      <a href="https://github.com/extrame/gmake/releases" target="_blank" rel="noopener">Open Releases</a>
     </p>
   </div>
 </section>
@@ -378,10 +380,10 @@ latest/download/gmk_linux_amd64.tar.gz</span>
     <span class="logo">gmk<span>.</span></span>
     <span>MIT License</span>
     <a href="https://github.com/extrame/gmake" target="_blank" rel="noopener">GitHub</a>
-    <a href="https://github.com/extrame/gmake/blob/main/README.zh-cn.md" target="_blank" rel="noopener">中文文档</a>
     <a href="https://github.com/extrame/gmake/blob/main/README.md" target="_blank" rel="noopener">English docs</a>
+    <a href="https://github.com/extrame/gmake/blob/main/README.zh-cn.md" target="_blank" rel="noopener">中文文档</a>
     <a href="https://ko-fi.com/extrame" target="_blank" rel="noopener">Ko-fi</a>
-    <a href="en/" hreflang="en">English site</a>
+    <a href="zh/" hreflang="zh-CN">中文</a>
   </div>
 </footer>
 
