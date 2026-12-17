@@ -190,7 +190,7 @@ func (l *lexer) errorf(format string, args ...interface{}) lexerState {
 
 	args = append([]interface{}{l.lineno}, args...)
 
-	fmt.Fprintf(os.Stderr, "gmake:%d: "+format+"\n", args...)
+	fmt.Fprintf(os.Stderr, "gmk:%d: "+format+"\n", args...)
 	return nil
 }
 

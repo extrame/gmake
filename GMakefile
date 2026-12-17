@@ -1,1 +1,29 @@
-test { echo "Hello from GMakefile" }
+/* gmk 自身的开发指令，用 gmk <目标名> 执行 */
+
+build {
+    go build -o gmk ./cmd/gmk
+}
+
+install {
+    go install ./cmd/gmk
+}
+
+test {
+    go test ./...
+}
+
+fmt {
+    gofmt -w ./cmd
+}
+
+vet {
+    go vet ./...
+}
+
+check (fmt, vet, test) {
+    echo checked
+}
+
+clean {
+    -rm -rf gmk dist
+}

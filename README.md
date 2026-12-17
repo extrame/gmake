@@ -5,16 +5,28 @@ GMake (1.0)
 
 A lightweight build tool written in Go. It reads a `GMakefile` from your project and runs
 the commands defined there. Targets are declared with CSS-like selectors, and the same
-selector syntax is used on the command line to pick what to run, which makes gmake handy
+selector syntax is used on the command line to pick what to run, which makes gmk handy
 for builds, tests, and cleanup tasks.
+
+> Project page: <https://extrame.github.io/gmake/>
 
 ## Install
 
-    $ go install github.com/extrame/gmake@latest
+Download a prebuilt binary — no Go toolchain needed. See [Releases](https://github.com/extrame/gmake/releases)
+for the file matching your platform:
+
+    # macOS (Apple Silicon)
+    $ curl -L -o gmk.tar.gz https://github.com/extrame/gmake/releases/latest/download/gmk_darwin_arm64.tar.gz
+    $ tar -xzf gmk.tar.gz
+    $ sudo mv gmk /usr/local/bin/
+
+Or install with Go (the installed command is `gmk`):
+
+    $ go install github.com/extrame/gmake/cmd/gmk@latest
 
 To build from a local checkout:
 
-    $ go build -o gmake .
+    $ go build -o gmk ./cmd/gmk
 
 ## Getting started
 
@@ -26,17 +38,17 @@ Create a `GMakefile` in the project root (the filename is case-sensitive) and de
 
 Run it:
 
-    $ gmake all
+    $ gmk all
 
-gmake walks up from the current directory until it finds a `GMakefile`, then changes to that
+gmk walks up from the current directory until it finds a `GMakefile`, then changes to that
 file's directory before executing the target.
 
 ### Which file was picked
 
-On every run, gmake prints the **absolute path of the GMakefile it actually used** to stderr:
+On every run, gmk prints the **absolute path of the GMakefile it actually used** to stderr:
 
-    $ gmake all
-    gmake: using /home/me/project/GMakefile
+    $ gmk all
+    gmk: using /home/me/project/GMakefile
     ...
 
 This is the reliable way to answer "which file did this run read?". The lookup goes upward, so
@@ -113,12 +125,12 @@ Things to keep in mind:
   before a target is an error, and a `#` line inside a command block stays command content. The
   `#` in `build#main` is still an ID selector, and markers inside double quotes are never
   treated as comments.
-- gmake **does not use a shell**: commands run with an argument vector, so pipes `|`,
+- gmk **does not use a shell**: commands run with an argument vector, so pipes `|`,
   redirections `>`, `&&`, glob expansion, and `;` have no special meaning and are passed
   through as literal arguments. A value like `; rm -rf ...` stays an ordinary argument of one
   command instead of becoming a new command. This matters when an AI generates or passes
   arguments.
-- The one syntactic exception is changing directory: `cd dir && command` makes gmake run the
+- The one syntactic exception is changing directory: `cd dir && command` makes gmk run the
   following commands with that working directory.
 - Prefix a command with `-` to keep going when it fails:
 
@@ -128,7 +140,7 @@ Things to keep in mind:
     }
 
 - `$currentDir` expands to the absolute path of the directory containing the `GMakefile`.
-- `$name` expands to a variable declared by a `var` target; if it is not defined, gmake falls
+- `$name` expands to a variable declared by a `var` target; if it is not defined, gmk falls
   back to the environment variable of the same name.
 - `$(command)` runs that command first (without a shell) and substitutes its output.
 
@@ -140,7 +152,7 @@ Declare dependencies in parentheses after the target name. Any selector is allow
     b.deploy { echo B }
     c (.deploy) { echo C }
 
-`gmake c` runs every target matching `.deploy` first (a and b, in file order), then runs c.
+`gmk c` runs every target matching `.deploy` first (a and b, in file order), then runs c.
 
 Separate multiple dependencies with commas or newlines:
 
@@ -155,7 +167,7 @@ Separate multiple dependencies with commas or newlines:
 - Dependencies run first; the current target waits for all of them to finish.
 - A target should be reachable through a single dependency path: if several dependency
   selectors match the same target, it may run more than once.
-- `gmake -nd c` skips all dependencies and runs only c.
+- `gmk -nd c` skips all dependencies and runs only c.
 - `#` line comments can be used inside the dependency parentheses:
 
     all (
@@ -220,11 +232,11 @@ Other targets pull these variables in by depending on `.deploy`:
 
 Selector syntax matches CSS and supports any combination of type, class, ID, and attributes:
 
-    $ gmake build
-    $ gmake .deploy
-    $ gmake #main
-    $ gmake [platform=linux]
-    $ gmake .production[platform=linux]
+    $ gmk build
+    $ gmk .deploy
+    $ gmk #main
+    $ gmk [platform=linux]
+    $ gmk .production[platform=linux]
 
 ### 7. Target arguments
 
@@ -235,7 +247,7 @@ can reference through placeholders:
         ./run.sh $@
     }
 
-    $ gmake run a b
+    $ gmk run a b
 
 This is equivalent to running `./run.sh a b`.
 
@@ -246,8 +258,8 @@ This is equivalent to running `./run.sh a b`.
 - Arguments not referenced by a placeholder are ignored; they are not appended to commands.
 - Arguments belong to the current run; every executed target (including dependencies) can use them.
 - Put arguments after the selector. Quote arguments that contain spaces, e.g.
-  `gmake run "hello world"`.
-- Arguments starting with `-` also work (e.g. `gmake run --port 3000`), but must come after the
+  `gmk run "hello world"`.
+- Arguments starting with `-` also work (e.g. `gmk run --port 3000`), but must come after the
   selector.
 
 ### 8. Complete example
@@ -277,14 +289,14 @@ This is equivalent to running `./run.sh a b`.
         echo "build finished: $bin, $GREET"
     }
 
-The output of `gmake all` is:
+The output of `gmk all` is:
 
     building out.txt
     build finished: out.txt, hi
 
 ## Target listing (--list)
 
-`gmake --list` only parses the GMakefile. It **runs no commands and does not expand
+`gmk --list` only parses the GMakefile. It **runs no commands and does not expand
 dependencies**, and exits with status 0. Use it to see what a file offers before running it:
 
     /abs/path/GMakefile
@@ -295,7 +307,7 @@ dependencies**, and exits with status 0. Use it to see what a file offers before
         go build -o app
         echo done
 
-`gmake --list --json` prints the same information in a structured form:
+`gmk --list --json` prints the same information in a structured form:
 
     {
       "file": "/abs/path/GMakefile",
@@ -326,7 +338,7 @@ dependencies**, and exits with status 0. Use it to see what a file offers before
 - The grammar has **no** notion of a description, so the listing has no description field.
   Documenting a target is limited to its name; adding descriptions would require new syntax,
   which is not part of this release.
-- `gmake: using <path>` still goes to stderr, so stdout is pure JSON (add `2>/dev/null` if you
+- `gmk: using <path>` still goes to stderr, so stdout is pure JSON (add `2>/dev/null` if you
   want it even cleaner).
 
 ## Command-line options
@@ -338,7 +350,7 @@ dependencies**, and exits with status 0. Use it to see what a file offers before
     -version      print version information
     --help        Go flag's default help
 
-In addition to these flags, every run writes `gmake: using <absolute config path>` to stderr
+In addition to these flags, every run writes `gmk: using <absolute config path>` to stderr
 (see "Which file was picked"). That message has no switch, and `-verbose` / `-nd` do not
 affect it.
 
@@ -349,15 +361,33 @@ affect it.
   arguments stay arguments.
 - **Small grammar**: selectors, braces, and dependency parentheses, with no implicit rules.
   Mistakes are easy to spot, generation succeeds more often, and failures are easy to locate.
-- **Discoverable by programs**: `gmake --list --json` tells an AI which targets exist, what they
+- **Discoverable by programs**: `gmk --list --json` tells an AI which targets exist, what they
   depend on, and which commands they run, before anything executes. No reading files, no guessing.
 - **Separable output**: task output goes to stdout, the tool's own notices go to stderr, so an
   AI consuming stdout gets only the result.
 
 The boundaries, stated plainly: `$name`, `$currentDir`, `$@`, `$1`, and `$(command)` are all
-substitutions performed by gmake itself, and `$(command)` is executed directly by gmake (without
+substitutions performed by gmk itself, and `$(command)` is executed directly by gmk (without
 a shell). `cd dir && command` is the only syntactic exception. All of this happens inside the
 GMakefile text; command-line arguments only fill placeholders and never take part in parsing.
+
+## Use with AI agents
+
+[`skills/gmake`](skills/gmake) in this repository is a ready-to-use agent skill: it teaches an
+agent how to write GMakefiles, how to script a project's recurring commands into named targets,
+and how to call those targets safely.
+
+Install it into your project (Trae) or your home directory (Claude Code):
+
+    $ cp -R skills/gmake /path/to/your-project/.trae/skills/
+    $ cp -R skills/gmake ~/.claude/skills/
+
+An agent only needs two steps — list the targets, then run one:
+
+    $ gmk --list --json
+    $ gmk test
+
+More on the project page: <https://extrame.github.io/gmake/>
 
 ## Not implemented
 

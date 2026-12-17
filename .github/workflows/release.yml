@@ -1,0 +1,111 @@
+name: release
+
+# 打 tag 即发布：git tag v0.4.0 && git push origin v0.4.0
+# 手动触发（workflow_dispatch）只构建验证，不创建 Release。
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: build ${{ matrix.asset }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            goos: darwin
+            goarch: arm64
+            asset: gmk_darwin_arm64.tar.gz
+          - os: macos-latest
+            goos: darwin
+            goarch: amd64
+            asset: gmk_darwin_amd64.tar.gz
+          - os: ubuntu-latest
+            goos: linux
+            goarch: amd64
+            asset: gmk_linux_amd64.tar.gz
+          - os: ubuntu-latest
+            goos: linux
+            goarch: arm64
+            asset: gmk_linux_arm64.tar.gz
+          - os: windows-latest
+            goos: windows
+            goarch: amd64
+            asset: gmk_windows_amd64.zip
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: 'stable'
+          cache: true
+
+      - name: Build
+        env:
+          GOOS: ${{ matrix.goos }}
+          GOARCH: ${{ matrix.goarch }}
+          CGO_ENABLED: 0
+        run: go build -trimpath -ldflags "-s -w" -o gmk ./cmd/gmk
+
+      - name: Smoke test
+        if: matrix.goos != 'windows'
+        run: ./gmk --version
+
+      - name: Package
+        if: matrix.goos != 'windows'
+        run: |
+          tar -czf ${{ matrix.asset }} gmk LICENSE README.md README.zh-cn.md
+
+      - name: Package (windows)
+        if: matrix.goos == 'windows'
+        shell: pwsh
+        run: |
+          Compress-Archive -Path gmk.exe,LICENSE,README.md,README.zh-cn.md -DestinationPath ${{ matrix.asset }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.asset }}
+          path: ${{ matrix.asset }}
+          if-no-files-found: error
+
+  release:
+    name: publish release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Publish to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true
+          body: |
+            ## 下载
+
+            预编译二进制，无需 Go 环境。解压后把 `gmk` 放到 PATH 里的任意目录即可。
+
+            | 平台 | 文件 |
+            | --- | --- |
+            | macOS (Apple Silicon) | `gmk_darwin_arm64.tar.gz` |
+            | macOS (Intel) | `gmk_darwin_amd64.tar.gz` |
+            | Linux (x86_64) | `gmk_linux_amd64.tar.gz` |
+            | Linux (ARM64) | `gmk_linux_arm64.tar.gz` |
+            | Windows (x86_64) | `gmk_windows_amd64.zip` |
+
+            用 Go 安装：
+
+            ```
+            go install github.com/extrame/gmake/cmd/gmk@latest
+            ```

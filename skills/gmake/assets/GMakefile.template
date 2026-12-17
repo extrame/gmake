@@ -1,0 +1,59 @@
+/* GMakefile 模板 —— 把项目里反复手敲的命令固化下来
+ *
+ * 改之前先记住这几条：
+ * - 命令写在花括号里的独立行，单行写法（test { cmd }）会被解析成 0 条命令
+ * - 每条命令一行，行尾不写分号
+ * - 注释只写在行首；命令块里的 # 不是注释
+ * - 不经过 shell：不用 | > && 通配符；唯一特例是 cd 目录 && 命令
+ * - 命令前加 - 表示该命令失败也不中断（清理类命令常用）
+ * - 用 $var 的目标必须依赖对应 var 指令的类；环境变量同理
+ * - 需要参数的目标必须显式引用 $@（全部）或 $1（第一个）
+ * - 目标名以字母开头，只用字母数字 _ -；变体用点分层，如 build.prod
+ *
+ * 下面按 Go 项目给例子，换语言时替换命令本身，结构不用动。
+ */
+
+var.build {
+    bin: dist/app
+}
+
+env.build#APP_ENV {
+    dev
+}
+
+install {
+    go mod download
+}
+
+fmt {
+    gofmt -w .
+}
+
+lint {
+    go vet ./...
+}
+
+test {
+    go test ./...
+}
+
+build (.build) {
+    go build -o $bin ./cmd/server
+}
+
+run {
+    ./dist/app $@
+}
+
+status (.build) {
+    go version
+    echo $APP_ENV
+}
+
+clean {
+    -rm -rf dist
+}
+
+all (install, fmt, lint, test, build) {
+    echo done
+}

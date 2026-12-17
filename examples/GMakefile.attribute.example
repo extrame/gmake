@@ -54,8 +54,8 @@ deploy[for=production][region=eu-west] {
 
 /*
 	使用示例说明
-	1. 运行特定环境的部署: gmake [for=production]
-	2. 运行特定平台的构建: gmake [platform=linux]
-	3. 组合选择器: gmake .production[platform=linux]
-	4. 组合选择器: gmake #unit[scope=fast]
+	1. 运行特定环境的部署: gmk [for=production]
+	2. 运行特定平台的构建: gmk [platform=linux]
+	3. 组合选择器: gmk .production[platform=linux]
+	4. 组合选择器: gmk #unit[scope=fast]
 */

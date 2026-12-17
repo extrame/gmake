@@ -12,7 +12,7 @@ import (
 
 const (
 	help_text string = `
-Usage: gmake [OPTION]...
+Usage: gmk [OPTION]...
 
 A very lightweight build tool.
 
@@ -26,7 +26,7 @@ A very lightweight build tool.
 	
 `
 	version_text = `
-    gmake (extrame/gmake) 0.3.1
+    gmk (extrame/gmake) 0.4.0
 
     Copyright (C) 2014-2026 Abram C. Isola && Liu Ming
     This program comes with ABSOLUTELY NO WARRANTY; for details see
@@ -99,31 +99,31 @@ func main() {
 		// 获取当前目录
 		currentDir, err := os.Getwd()
 		if err != nil {
-			fmt.Println("gmake: fatal: could not get current directory")
+			fmt.Println("gmk: fatal: could not get current directory")
 			return
 		}
 
 		// 查找GMakefile文件
 		gmakeFile, err := findGMakefile(currentDir)
 		if err != nil {
-			fmt.Println("gmake: fatal: could not find GMakefile")
+			fmt.Println("gmk: fatal: could not find GMakefile")
 			return
 		}
 
 		// 报出本次实际命中的配置文件。默认开启、不受 --verbose/--nd 影响；
 		// 写 stderr，避免混进任务命令可能被其他脚本消费的 stdout。
-		fmt.Fprintf(os.Stderr, "gmake: using %s\n", gmakeFile)
+		fmt.Fprintf(os.Stderr, "gmk: using %s\n", gmakeFile)
 
 		// 切换到找到GMakefile的目录
 		if err := os.Chdir(filepath.Dir(gmakeFile)); err != nil {
-			fmt.Println("gmake: fatal: could not change directory")
+			fmt.Println("gmk: fatal: could not change directory")
 			return
 		}
 
 		// 读取GMakefile文件
 		buf, err := os.ReadFile("GMakefile")
 		if err != nil {
-			fmt.Println("gmake: fatal: could not read GMakefile")
+			fmt.Println("gmk: fatal: could not read GMakefile")
 			return
 		}
 
@@ -136,7 +136,7 @@ func main() {
 			out := buildList(gmakeFile, AST)
 			if *listJSON {
 				if err := printListJSON(os.Stdout, out); err != nil {
-					fmt.Fprintf(os.Stderr, "gmake: fatal: could not output json: %v\n", err)
+					fmt.Fprintf(os.Stderr, "gmk: fatal: could not output json: %v\n", err)
 				}
 			} else {
 				printListText(os.Stdout, out)

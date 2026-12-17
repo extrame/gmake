@@ -6,13 +6,24 @@ GMake (1.0)
 一个用 Go 编写的轻量级构建工具。它读取项目中的 `GMakefile`，按其中以「类 CSS 选择器」
 语法定义的指令执行命令，用于管理项目的构建、测试、清理等任务。
 
+> 项目主页：<https://extrame.github.io/gmake/>
+
 ## 安装
 
-    $ go install github.com/extrame/gmake@latest
+下载预编译二进制，无需 Go 环境（各平台文件见 [Releases](https://github.com/extrame/gmake/releases)）：
+
+    # macOS (Apple Silicon)
+    $ curl -L -o gmk.tar.gz https://github.com/extrame/gmake/releases/latest/download/gmk_darwin_arm64.tar.gz
+    $ tar -xzf gmk.tar.gz
+    $ sudo mv gmk /usr/local/bin/
+
+或用 Go 安装（装出来的命令名是 `gmk`）：
+
+    $ go install github.com/extrame/gmake/cmd/gmk@latest
 
 在仓库内本地构建：
 
-    $ go build -o gmake .
+    $ go build -o gmk ./cmd/gmk
 
 ## 快速开始
 
@@ -24,16 +35,16 @@ GMake (1.0)
 
 执行：
 
-    $ gmake all
+    $ gmk all
 
-`gmake` 会从当前目录开始向上查找 `GMakefile`，找到后切换到该文件所在目录执行。
+`gmk` 会从当前目录开始向上查找 `GMakefile`，找到后切换到该文件所在目录执行。
 
 ### 命中的配置文件
 
 每次执行都会把**实际命中的配置文件绝对路径**输出到 stderr，例如：
 
-    $ gmake all
-    gmake: using /home/me/project/GMakefile
+    $ gmk all
+    gmk: using /home/me/project/GMakefile
     ...
 
 这是判断「这次执行到底读了哪个文件」的唯一依据：向上查找时，离当前目录最近的
@@ -101,11 +112,11 @@ GMake (1.0)
   （`#` 后需为空白或行尾）。任务前、命令块内的 `#` 不是注释：指令前的 `#` 会直接报错，
   命令块内的 `#` 会当作命令内容执行。`build#main` 里的 `#` 仍是 ID 选择器，
   双引号字符串内的内容不会被当作注释。
-- gmake **不经过 shell**：命令按参数数组原样执行，管道 `|`、重定向 `>`、`&&`、
+- gmk **不经过 shell**：命令按参数数组原样执行，管道 `|`、重定向 `>`、`&&`、
   通配符展开、`;` 都不会生效，这些字符会原样作为参数传给命令。因此即使参数里
   带有 `; rm -rf ...` 这样的片段，也只会成为某条命令的普通参数，不会被解释成
   新命令。这一点在让 AI 生成或传入参数时尤其重要。
-- 唯一的语法特例是切换目录：`cd 目录 && 命令`，gmake 会把后续命令的工作目录切到该目录。
+- 唯一的语法特例是切换目录：`cd 目录 && 命令`，gmk 会把后续命令的工作目录切到该目录。
 - 命令前加 `-` 表示该命令失败也不中断，继续执行后面的命令：
 
     all {
@@ -115,7 +126,7 @@ GMake (1.0)
 
 - `$currentDir` 替换为 `GMakefile` 所在目录的绝对路径。
 - `$变量名` 替换为 `var` 指令中定义的值；未定义时回退到同名环境变量。
-- `$(命令)` 会先由 gmake 执行该命令，再用其输出替换当前位置（不经过 shell）。
+- `$(命令)` 会先由 gmk 执行该命令，再用其输出替换当前位置（不经过 shell）。
 
 ### 3. 依赖
 
@@ -125,7 +136,7 @@ GMake (1.0)
     b.deploy { echo B }
     c (.deploy) { echo C }
 
-`gmake c` 会先执行所有匹配 `.deploy` 的指令（a、b，按文件中的先后顺序），再执行 c。
+`gmk c` 会先执行所有匹配 `.deploy` 的指令（a、b，按文件中的先后顺序），再执行 c。
 
 多个依赖用逗号或换行分隔：
 
@@ -139,7 +150,7 @@ GMake (1.0)
 
 - 依赖先于当前指令执行，当前指令等待所有依赖完成后再执行。
 - 同一指令只应通过一条依赖路径引入：多个依赖选择器同时匹配到同一指令时，可能被重复执行。
-- `gmake -nd c` 跳过所有依赖，只执行 c 本身。
+- `gmk -nd c` 跳过所有依赖，只执行 c 本身。
 - 依赖括号内可以用 `#` 写行注释：
 
     all (
@@ -203,11 +214,11 @@ GMake (1.0)
 
 选择器语法与 CSS 一致，支持类型、类、ID、属性的任意组合：
 
-    $ gmake build
-    $ gmake .deploy
-    $ gmake #main
-    $ gmake [platform=linux]
-    $ gmake .production[platform=linux]
+    $ gmk build
+    $ gmk .deploy
+    $ gmk #main
+    $ gmk [platform=linux]
+    $ gmk .production[platform=linux]
 
 ### 7. 指令参数
 
@@ -217,7 +228,7 @@ GMake (1.0)
         ./run.sh $@
     }
 
-    $ gmake run a b
+    $ gmk run a b
 
 等价于执行 `./run.sh a b`。
 
@@ -226,8 +237,8 @@ GMake (1.0)
 - `$1`、`$2`…：第 n 个参数，可与其他文本拼接（如 `--name=$1`）；越界时替换为空字符串。
 - 未被占位符引用的参数会被忽略，不会自动附加到命令末尾。
 - 参数属于本次执行，被执行的指令（含依赖）都可用占位符引用。
-- 参数放在选择器之后；含空格的参数用引号包裹，如 `gmake run "hello world"`。
-- 以 `-` 开头的参数也可正常传入（如 `gmake run --port 3000`），但必须写在选择器之后。
+- 参数放在选择器之后；含空格的参数用引号包裹，如 `gmk run "hello world"`。
+- 以 `-` 开头的参数也可正常传入（如 `gmk run --port 3000`），但必须写在选择器之后。
 
 ### 8. 完整示例
 
@@ -256,14 +267,14 @@ GMake (1.0)
         echo "build finished: $bin, $GREET"
     }
 
-`gmake all` 的输出为：
+`gmk all` 的输出为：
 
     building out.txt
     build finished: out.txt, hi
 
 ## 目标清单（--list）
 
-`gmake --list` 只解析 GMakefile，**不执行任何命令、不展开依赖**，退出码 0，
+`gmk --list` 只解析 GMakefile，**不执行任何命令、不展开依赖**，退出码 0，
 用来在执行前看清这个文件里有哪些目标：
 
     /abs/path/GMakefile
@@ -274,7 +285,7 @@ GMake (1.0)
         go build -o app
         echo done
 
-`gmake --list --json` 输出同一份内容的结构化版本：
+`gmk --list --json` 输出同一份内容的结构化版本：
 
     {
       "file": "/abs/path/GMakefile",
@@ -301,7 +312,7 @@ GMake (1.0)
 - `var` / `env` 指令也会出现在清单里（`type` 分别为 `var`、`env`），它们是依赖链的一部分。
 - 语法里**没有**「描述」这类信息，所以清单里也没有描述字段；想加目标说明只能靠命名，
   增加描述需要扩展语法，本次不做。
-- `gmake: using <路径>` 仍然只写 stderr，stdout 是纯 JSON（需要更纯净时可用 `2>/dev/null`）。
+- `gmk: using <路径>` 仍然只写 stderr，stdout 是纯 JSON（需要更纯净时可用 `2>/dev/null`）。
 
 ## 命令行参数
 
@@ -312,7 +323,7 @@ GMake (1.0)
     -version      输出版本信息
     --help        Go flag 默认帮助
 
-除以上开关外，每次执行都会固定向 stderr 输出 `gmake: using <配置文件绝对路径>`
+除以上开关外，每次执行都会固定向 stderr 输出 `gmk: using <配置文件绝对路径>`
 （见「命中的配置文件」），该提示没有开关，`-verbose` / `-nd` 不影响它。
 
 ## 为什么适合交给 AI
@@ -321,14 +332,31 @@ GMake (1.0)
   管道、重定向、`&&`、通配符都不生效，参数只是参数。
 - **语法面小**：选择器 + 花括号 + 依赖括号，没有隐式规则；写错容易看出来，
   生成成功率高，出错时也容易定位。
-- **可被程序发现**：`gmake --list --json` 让 AI 在执行前就知道有哪些目标、
+- **可被程序发现**：`gmk --list --json` 让 AI 在执行前就知道有哪些目标、
   依赖什么、会跑哪些命令，不用读文件、不用猜。
 - **输出可分离**：任务输出走 stdout，工具自身提示走 stderr，
   AI 消费 stdout 拿到的就是纯结果。
 
-边界要如实说明：`$变量`、`$currentDir`、`$@`、`$1` 以及 `$(命令)` 都是 gmake 自己的替换，
-其中 `$(命令)` 会被 gmake 直接执行（不经过 shell）；`cd 目录 && 命令` 是唯一的语法特例。
+边界要如实说明：`$变量`、`$currentDir`、`$@`、`$1` 以及 `$(命令)` 都是 gmk 自己的替换，
+其中 `$(命令)` 会被 gmk 直接执行（不经过 shell）；`cd 目录 && 命令` 是唯一的语法特例。
 这些行为都发生在 GMakefile 文本里，命令行参数只做占位符替换，不会参与语法解析。
+
+## 给 AI agent 使用
+
+仓库里的 [`skills/gmake`](skills/gmake) 是一份可直接使用的 agent skill：教 agent 怎么写
+GMakefile、怎么把项目里反复手敲的命令固化成具名目标、怎么安全地调用它们。
+
+安装到你的项目（Trae）或本机（Claude Code）：
+
+    $ cp -R skills/gmake /path/to/your-project/.trae/skills/
+    $ cp -R skills/gmake ~/.claude/skills/
+
+agent 的调用流程只有两步——先列目标，再执行：
+
+    $ gmk --list --json
+    $ gmk test
+
+更多介绍见项目主页：<https://extrame.github.io/gmake/>
 
 ## 尚未实现
 

@@ -110,7 +110,7 @@ func TestAttributeSelectorWithID(t *testing.T) {
 // 新增测试：读取示例文件并运行测试
 func TestExampleFileAttributeSelector(t *testing.T) {
 	// 读取示例文件
-	exampleFile := "examples/GMakefile.attribute.example"
+	exampleFile := "../../examples/GMakefile.attribute.example"
 	content, err := os.ReadFile(exampleFile)
 	if err != nil {
 		t.Skipf("示例文件 %s 不存在，跳过测试: %v", exampleFile, err)
