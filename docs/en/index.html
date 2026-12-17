@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>gmk — build, test and ship, written like CSS</title>
+<meta name="description" content="gmk is a lightweight build tool written in Go. Define targets with CSS-like selectors and run them with one command. Commands bypass the shell, which makes it a natural fit for AI agents.">
+<link rel="alternate" hreflang="zh-CN" href="../">
+<link rel="alternate" hreflang="en" href="./">
+<style>
+  :root {
+    --bg: #0b0e14;
+    --panel: #11151d;
+    --panel-2: #161b25;
+    --line: #242b38;
+    --fg: #e6edf3;
+    --fg-dim: #9aa7b8;
+    --accent: #5ac8fa;
+    --accent-2: #7ee787;
+    --warn: #ffa657;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB",
+            "Microsoft YaHei", "Noto Sans SC", Roboto, Helvetica, Arial, sans-serif;
+    --max: 1080px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--sans);
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
+
+  header {
+    position: sticky; top: 0; z-index: 10;
+    backdrop-filter: blur(10px);
+    background: rgba(11, 14, 20, .82);
+    border-bottom: 1px solid var(--line);
+  }
+  header .wrap {
+    display: flex; align-items: center; gap: 28px;
+    height: 60px;
+  }
+  .logo {
+    font-family: var(--mono); font-size: 20px; font-weight: 700;
+    color: var(--fg); letter-spacing: -.5px;
+  }
+  .logo span { color: var(--accent); }
+  nav { display: flex; gap: 22px; margin-left: auto; }
+  nav a { color: var(--fg-dim); font-size: 14px; }
+  nav a:hover { color: var(--fg); text-decoration: none; }
+  .btn {
+    display: inline-block; padding: 9px 16px; border-radius: 8px;
+    font-size: 14px; font-weight: 600; border: 1px solid var(--line);
+    background: var(--panel-2); color: var(--fg);
+  }
+  .btn:hover { text-decoration: none; border-color: #3a4457; background: #1c2230; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #06121a; }
+  .btn.primary:hover { background: #7ad4fb; }
+
+  .hero { padding: 76px 0 56px; }
+  .eyebrow {
+    font-family: var(--mono); font-size: 13px; color: var(--accent);
+    letter-spacing: .5px; margin-bottom: 14px;
+  }
+  h1 {
+    font-size: clamp(32px, 5.2vw, 52px); line-height: 1.2;
+    margin: 0 0 18px; letter-spacing: -1px;
+  }
+  .lead { font-size: 18px; color: var(--fg-dim); max-width: 640px; margin: 0 0 28px; }
+  .cta { display: flex; gap: 12px; flex-wrap: wrap; }
+
+  pre {
+    margin: 0; padding: 18px 20px; overflow-x: auto;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    font-family: var(--mono); font-size: 13.5px; line-height: 1.65;
+  }
+  pre code { font-family: inherit; }
+  .k  { color: var(--accent); }   /* selector */
+  .p  { color: var(--accent-2); }  /* property / command */
+  .s  { color: var(--warn); }      /* string */
+  .c  { color: #8b949e; font-style: italic; } /* comment */
+  .o  { color: #d2a8ff; }          /* operator */
+
+  section { padding: 56px 0; border-top: 1px solid var(--line); }
+  h2 { font-size: 26px; margin: 0 0 10px; letter-spacing: -.5px; }
+  .sub { color: var(--fg-dim); margin: 0 0 28px; max-width: 660px; }
+
+  .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+  .card {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 12px; padding: 20px;
+  }
+  .card h3 { margin: 0 0 8px; font-size: 16px; }
+  .card p { margin: 0; color: var(--fg-dim); font-size: 14px; }
+  .card .tag {
+    display: inline-block; font-family: var(--mono); font-size: 12px;
+    color: var(--accent); margin-bottom: 10px;
+  }
+
+  .steps { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+  .step { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .step .num {
+    font-family: var(--mono); font-size: 12px; color: var(--accent);
+    padding: 12px 18px; border-bottom: 1px solid var(--line); background: var(--panel-2);
+  }
+  .step pre {
+    border: 0; border-radius: 0; background: transparent;
+    white-space: pre-wrap; overflow-wrap: anywhere; overflow-x: hidden;
+  }
+
+  table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+  th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--fg-dim); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: .5px; }
+  td code { font-family: var(--mono); font-size: 13px; color: var(--accent-2); }
+  .table-wrap { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+
+  .cols { display: grid; gap: 24px; grid-template-columns: 1fr 1fr; align-items: start; }
+  @media (max-width: 820px) { .cols { grid-template-columns: 1fr; } }
+
+  .note {
+    border-left: 3px solid var(--accent); background: var(--panel);
+    padding: 14px 18px; border-radius: 0 10px 10px 0; color: var(--fg-dim); font-size: 14.5px;
+  }
+  .note strong { color: var(--fg); }
+
+  footer { padding: 36px 0 48px; border-top: 1px solid var(--line); color: var(--fg-dim); font-size: 14px; }
+  footer .wrap { display: flex; gap: 18px; flex-wrap: wrap; align-items: center; }
+  footer .logo { font-size: 16px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="logo" href="#top">gmk<span>.</span></a>
+    <nav>
+      <a href="#features">Features</a>
+      <a href="#start">Quick start</a>
+      <a href="#syntax">Syntax</a>
+      <a href="#agent">AI agent</a>
+      <a href="#download">Download</a>
+      <a href="../" hreflang="zh-CN">中文</a>
+    </nav>
+    <a class="btn primary" href="https://github.com/extrame/gmake" target="_blank" rel="noopener">GitHub</a>
+  </div>
+</header>
+
+<div id="top"></div>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">gmk — a lightweight build tool</div>
+    <h1>Build, test and ship,<br>written like CSS</h1>
+    <p class="lead">
+      gmk reads the <code style="font-family:var(--mono);color:var(--accent-2)">GMakefile</code> in your project and runs
+      the commands defined by its CSS-like selector targets. One
+      <code style="font-family:var(--mono);color:var(--accent-2)">gmk test</code> reproduces the whole flow — commands
+      never go through a shell, which makes gmk a natural fit for AI agents.
+    </p>
+    <div class="cta">
+      <a class="btn primary" href="#download">Download binary</a>
+      <a class="btn" href="#start">Quick start</a>
+      <a class="btn" href="https://github.com/extrame/gmake/blob/main/README.md" target="_blank" rel="noopener">Full docs</a>
+    </div>
+  </div>
+
+  <pre><code><span class="k">all</span> (<span class="k">install</span>, <span class="k">fmt</span>, <span class="k">lint</span>, <span class="k">test</span>, <span class="k">build</span>) {
+    <span class="p">echo</span> <span class="s">"build finished"</span>
+}
+
+<span class="k">build</span> (<span class="k">.build</span>) {
+    <span class="p">go</span> <span class="p">build</span> <span class="o">-</span><span class="o">o</span> <span class="s">$bin</span> <span class="o">./</span><span class="o">cmd/</span><span class="o">server</span>
+}
+
+<span class="c">/* selectors: class / ID / attribute, combined */</span>
+<span class="k">release</span><span class="o">.</span><span class="k">prod</span><span class="o">#</span><span class="k">main</span><span class="o">[</span><span class="k">platform</span><span class="o">=</span><span class="k">linux</span><span class="o">]</span> {
+    <span class="p">go</span> <span class="p">build</span> <span class="o">-</span><span class="o">o</span> <span class="s">dist/</span><span class="o">app</span> <span class="o">./</span><span class="o">cmd/</span><span class="o">server</span>
+}</code></pre>
+</div>
+
+<section id="features">
+  <div class="wrap">
+    <h2>Why it suits AI agents</h2>
+    <p class="sub">The real risk in a build tool is not a typo — it is commands being interpreted twice. gmk is designed to close both gaps.</p>
+    <div class="grid">
+      <div class="card">
+        <span class="tag">no-shell</span>
+        <h3>No shell</h3>
+        <p>Commands run as an argument vector. Pipes, redirections, <code style="font-family:var(--mono)">&amp;&amp;</code> and globs mean nothing, and arguments stay arguments — a <code style="font-family:var(--mono)">; rm -rf</code> passed in by an AI never turns into a new command.</p>
+      </div>
+      <div class="card">
+        <span class="tag">small-grammar</span>
+        <h3>Small grammar</h3>
+        <p>Selectors, braces and dependency parentheses. No implicit rules. Mistakes are visible, generation succeeds more often, and errors point at a line.</p>
+      </div>
+      <div class="card">
+        <span class="tag">discoverable</span>
+        <h3>Discoverable by programs</h3>
+        <p><code style="font-family:var(--mono)">gmk --list --json</code> prints a structured target list: what exists, what it depends on, which commands it runs. Available before execution — no file reading, no guessing.</p>
+      </div>
+      <div class="card">
+        <span class="tag">separable-output</span>
+        <h3>Separable output</h3>
+        <p>Task output goes to stdout; the tool's own messages go to stderr. What an agent reads from stdout is pure result.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="start">
+  <div class="wrap">
+    <h2>Quick start</h2>
+    <p class="sub">Three steps: one file, one command, one entry point.</p>
+    <div class="steps">
+      <div class="step">
+        <div class="num">1 · Install</div>
+        <pre><code><span class="p">curl</span> <span class="o">-</span><span class="o">L</span> <span class="o">-</span><span class="o">o</span> gmk.tar.gz \
+  <span class="s">https://github.com/extrame/gmake/releases/\
+latest/download/gmk_linux_amd64.tar.gz</span>
+<span class="p">tar</span> <span class="o">-</span><span class="o">xzf</span> gmk.tar.gz
+<span class="p">sudo</span> <span class="p">mv</span> gmk <span class="o">/</span><span class="o">usr/</span><span class="o">local/</span><span class="o">bin/</span></code></pre>
+      </div>
+      <div class="step">
+        <div class="num">2 · Write a GMakefile</div>
+        <pre><code><span class="k">test</span> {
+    <span class="p">go</span> <span class="p">test</span> <span class="o">./</span><span class="o">...</span>
+}
+
+<span class="k">build</span> {
+    <span class="p">go</span> <span class="p">build</span> <span class="o">-</span><span class="o">o</span> <span class="s">dist/</span><span class="o">app</span> <span class="o">./</span><span class="o">cmd/</span><span class="o">server</span>
+}</code></pre>
+      </div>
+      <div class="step">
+        <div class="num">3 · Run</div>
+        <pre><code><span class="c"># list targets without running them</span>
+<span class="p">gmk</span> <span class="o">--</span><span class="o">list</span>
+
+<span class="c"># run a target</span>
+<span class="p">gmk</span> test
+<span class="p">gmk</span> build</code></pre>
+      </div>
+    </div>
+    <p class="note" style="margin-top:22px">
+      <strong>gmk walks up from the current directory to find GMakefile</strong>, then switches to that directory before running.
+      Every run prints the absolute path it used to stderr (<code style="font-family:var(--mono)">gmk: using /path/to/GMakefile</code>) —
+      the only reliable way to tell which file was read.
+    </p>
+  </div>
+</section>
+
+<section id="syntax">
+  <div class="wrap">
+    <h2>Syntax cheat sheet</h2>
+    <p class="sub">Selectors mirror CSS; one command per line inside the block.</p>
+    <div class="cols">
+      <pre><code><span class="c">/* plain name / class / ID / attribute */</span>
+<span class="k">build</span>            { <span class="p">echo</span> <span class="s">build</span> }
+<span class="k">build</span><span class="o">.</span><span class="k">deploy</span>      { <span class="p">echo</span> <span class="s">deploy</span> }
+<span class="k">build</span><span class="o">#</span><span class="k">main</span>          { <span class="p">echo</span> <span class="s">main</span> }
+<span class="k">build</span><span class="o">[</span><span class="k">platform</span><span class="o">=</span><span class="k">linux</span><span class="o">]</span> { <span class="p">echo</span> <span class="s">linux</span> }
+
+<span class="c">/* dependencies: selectors in parentheses */</span>
+<span class="k">all</span> (<span class="k">build</span>, <span class="k">test</span>) {
+    <span class="p">echo</span> <span class="s">done</span>
+}
+
+<span class="c">/* variables: defined in YAML, referenced as $name */</span>
+<span class="k">var</span><span class="o">.</span><span class="k">deploy</span> {
+    <span class="k">version</span><span class="o">:</span> <span class="s">1.0.0</span>
+}
+
+<span class="c">/* environment variables */</span>
+<span class="k">env</span><span class="o">.</span><span class="k">deploy</span><span class="o">#</span><span class="k">MODE</span> {
+    <span class="k">dev</span>
+}</code></pre>
+      <pre><code><span class="c">/* target arguments: $@ for all, $1 for the n-th */</span>
+<span class="k">run</span> {
+    <span class="o">./</span><span class="o">run.sh</span> <span class="s">$@</span>
+}
+
+<span class="c">/* keep going on failure: prefix with - */</span>
+<span class="k">clean</span> {
+    <span class="o">-</span><span class="o">rm</span> <span class="o">-</span><span class="o">rf</span> <span class="o">dist</span>
+}
+
+<span class="c">/* run only when the variable changed */</span>
+<span class="k">deploy</span><span class="o">@</span><span class="k">version</span><span class="o">:</span><span class="o">updated</span> (<span class="o">.</span><span class="k">deploy</span>) {
+    <span class="p">echo</span> <span class="s">"version changed"</span>
+}</code></pre>
+    </div>
+    <div class="table-wrap" style="margin-top:24px">
+      <table>
+        <thead><tr><th>Rule</th><th>What it means</th></tr></thead>
+        <tbody>
+          <tr><td><code>No semicolons</code></td><td>A semicolon is not a separator; it is glued onto the last argument and breaks the command</td></tr>
+          <tr><td><code>One command per line</code></td><td><code>test { go test ./... }</code> parses to 0 commands and silently does nothing</td></tr>
+          <tr><td><code>Comments at line start</code></td><td><code>//</code> or <code>/* */</code> must start their own line; mid-line is plain text</td></tr>
+          <tr><td><code>No shell semantics</code></td><td>No pipes, redirections, <code>&amp;&amp;</code> or globs; the only exception is <code>cd dir &amp;&amp; command</code></td></tr>
+          <tr><td><code>Variables are scoped</code></td><td>A target using <code>$var</code> must depend on the matching <code>var</code> directive</td></tr>
+          <tr><td><code>Arguments are explicit</code></td><td><code>gmk run a b</code> needs <code>$@</code> or <code>$1</code> in the command, otherwise the arguments are dropped</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="agent">
+  <div class="wrap">
+    <h2>Hand it to an AI agent</h2>
+    <p class="sub">The repository ships an agent skill: how to write GMakefile, how to turn commands you type by hand into named targets, and how to call them safely.</p>
+    <div class="cols">
+      <div>
+        <h3 style="margin-top:0;font-size:18px">Install the skill</h3>
+        <pre><code><span class="c"># Trae</span>
+<span class="p">cp</span> <span class="o">-</span><span class="o">R</span> skills/gmake <span class="o">./</span><span class="o">.trae/</span><span class="o">skills/</span>
+
+<span class="c"># Claude Code</span>
+<span class="p">cp</span> <span class="o">-</span><span class="o">R</span> skills/gmake <span class="o">~</span><span class="o">/</span><span class="o">.claude/</span><span class="o">skills/</span></code></pre>
+        <h3 style="font-size:18px">How an agent calls it</h3>
+        <pre><code><span class="c"># 1. discover first: which targets exist</span>
+<span class="p">gmk</span> <span class="o">--</span><span class="o">list</span> <span class="o">--</span><span class="o">json</span>
+
+<span class="c"># 2. then run</span>
+<span class="p">gmk</span> test</code></pre>
+      </div>
+      <div>
+        <div class="note">
+          <strong>Hard rules baked into the skill</strong><br>
+          · List targets before running; never invent a selector from memory<br>
+          · Judge success by exit code, not by whether stdout has content<br>
+          · Targets with side effects (deploy / clean) must be called out in the handoff<br>
+          · Command arguments must be referenced explicitly with <code>$@</code> / <code>$1</code><br>
+          · Always pass a selector explicitly; never rely on "no argument runs the last target"
+        </div>
+        <div class="note" style="margin-top:14px;border-left-color:var(--accent-2)">
+          <strong>Why this design pays off</strong><br>
+          gmk runs commands as an argument vector, so anything an agent passes stays an argument and is never
+          re-interpreted by a shell. That makes "let the agent run the build" a far smaller risk than
+          "let the agent assemble a shell command".
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="download">
+  <div class="wrap">
+    <h2>Download</h2>
+    <p class="sub">Releases provide prebuilt binaries for every platform — no Go toolchain needed. Or install with Go.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Platform</th><th>File</th></tr></thead>
+        <tbody>
+          <tr><td>macOS (Apple Silicon)</td><td><code>gmk_darwin_arm64.tar.gz</code></td></tr>
+          <tr><td>macOS (Intel)</td><td><code>gmk_darwin_amd64.tar.gz</code></td></tr>
+          <tr><td>Linux (x86_64)</td><td><code>gmk_linux_amd64.tar.gz</code></td></tr>
+          <tr><td>Linux (ARM64)</td><td><code>gmk_linux_arm64.tar.gz</code></td></tr>
+          <tr><td>Windows (x86_64)</td><td><code>gmk_windows_amd64.zip</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="margin-top:18px;color:var(--fg-dim);font-size:14.5px">
+      Install with Go: <code style="font-family:var(--mono);color:var(--accent-2)">go install github.com/extrame/gmake/cmd/gmk@latest</code>
+      &nbsp;·&nbsp;
+      <a href="https://github.com/extrame/gmake/releases" target="_blank" rel="noopener">Open Releases</a>
+    </p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span class="logo">gmk<span>.</span></span>
+    <span>MIT License</span>
+    <a href="https://github.com/extrame/gmake" target="_blank" rel="noopener">GitHub</a>
+    <a href="https://github.com/extrame/gmake/blob/main/README.md" target="_blank" rel="noopener">English docs</a>
+    <a href="https://github.com/extrame/gmake/blob/main/README.zh-cn.md" target="_blank" rel="noopener">中文文档</a>
+    <a href="../" hreflang="zh-CN">中文</a>
+  </div>
+</footer>
+
+</body>
+</html>

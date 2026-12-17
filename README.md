@@ -8,7 +8,7 @@ the commands defined there. Targets are declared with CSS-like selectors, and th
 selector syntax is used on the command line to pick what to run, which makes gmk handy
 for builds, tests, and cleanup tasks.
 
-> Project page: <https://extrame.github.io/gmake/>
+> Project page: <https://extrame.github.io/gmake/en/> (Chinese: <https://extrame.github.io/gmake/>)
 
 ## Install
 
