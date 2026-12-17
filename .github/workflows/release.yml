@@ -14,29 +14,24 @@ permissions:
 jobs:
   build:
     name: build ${{ matrix.asset }}
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         include:
-          - os: macos-latest
-            goos: darwin
+          - goos: darwin
             goarch: arm64
             asset: gmk_darwin_arm64.tar.gz
-          - os: macos-latest
-            goos: darwin
+          - goos: darwin
             goarch: amd64
             asset: gmk_darwin_amd64.tar.gz
-          - os: ubuntu-latest
-            goos: linux
+          - goos: linux
             goarch: amd64
             asset: gmk_linux_amd64.tar.gz
-          - os: ubuntu-latest
-            goos: linux
+          - goos: linux
             goarch: arm64
             asset: gmk_linux_arm64.tar.gz
-          - os: windows-latest
-            goos: windows
+          - goos: windows
             goarch: amd64
             asset: gmk_windows_amd64.zip
     steps:
@@ -47,14 +42,18 @@ jobs:
           go-version: 'stable'
           cache: true
 
+      # 全部在 Linux 上交叉编译，CGO 关闭后无需目标平台工具链
       - name: Build
         env:
           GOOS: ${{ matrix.goos }}
           GOARCH: ${{ matrix.goarch }}
           CGO_ENABLED: 0
-        run: go build -trimpath -ldflags "-s -w" -o gmk ./cmd/gmk
+        run: |
+          out=gmk
+          if [ "$GOOS" = "windows" ]; then out=gmk.exe; fi
+          go build -trimpath -ldflags "-s -w" -o "$out" ./cmd/gmk
 
-      # 交叉编译产物无法在 runner 上执行，只对本机架构的产物做启动冒烟
+      # 交叉编译产物无法在 runner 上执行，只对与本机架构一致的产物做启动冒烟
       - name: Smoke test
         if: matrix.goos == 'linux' && matrix.goarch == 'amd64'
         run: ./gmk --version
@@ -66,9 +65,8 @@ jobs:
 
       - name: Package (windows)
         if: matrix.goos == 'windows'
-        shell: pwsh
         run: |
-          Compress-Archive -Path gmk.exe,LICENSE,README.md,README.zh-cn.md -DestinationPath ${{ matrix.asset }}
+          zip -q ${{ matrix.asset }} gmk.exe LICENSE README.md README.zh-cn.md
 
       - uses: actions/upload-artifact@v4
         with:
