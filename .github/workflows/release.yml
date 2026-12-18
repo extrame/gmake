@@ -91,11 +91,11 @@ jobs:
           files: dist/*
           generate_release_notes: true
           body: |
-            ## 下载
+            ## Downloads
 
-            预编译二进制，无需 Go 环境。解压后把 `gmk` 放到 PATH 里的任意目录即可。
+            Prebuilt binaries — no Go toolchain required. Unpack and put `gmk` anywhere on your `PATH`.
 
-            | 平台 | 文件 |
+            | Platform | File |
             | --- | --- |
             | macOS (Apple Silicon) | `gmk_darwin_arm64.tar.gz` |
             | macOS (Intel) | `gmk_darwin_amd64.tar.gz` |
@@ -103,8 +103,10 @@ jobs:
             | Linux (ARM64) | `gmk_linux_arm64.tar.gz` |
             | Windows (x86_64) | `gmk_windows_amd64.zip` |
 
-            用 Go 安装：
+            Install with Go:
 
             ```
             go install github.com/extrame/gmake/cmd/gmk@latest
             ```
+
+            [中文说明](https://github.com/extrame/gmake/blob/main/README.zh-cn.md) · [Project page](https://extrame.github.io/gmake/)
